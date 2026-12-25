@@ -7,15 +7,15 @@ const MEDAGLIE = [
   ["liv-Base", "🥉", "Livello base"], ["liv-Intermedio", "🥈", "Livello intermedio"], ["liv-Avanzato", "🥇", "Livello avanzato"]
 ];
 const TRUFFE = [
-  ["SMS: «La tua banca: conto bloccato. Tocca subito il link e scrivi il PIN.»", true, "La banca non chiede mai il PIN con un messaggio. La fretta è un segnale di truffa."],
+  ["SMS: «La tua banca: conto bloccato. Tocca subito il link e scrivi il PIN.»", true, "La banca non chiede mai il PIN con un messaggio. E se ti mettono fretta, di solito è una truffa."],
   ["«Ciao mamma, ho rotto il telefono, questo è il mio numero nuovo. Mi mandi dei soldi?»", true, "Prima chiama il numero vecchio di tuo figlio. Non mandare niente."],
   ["«Nonno, domenica veniamo a pranzo verso l'una. Va bene?» (da un numero che conosci)", false, "È un messaggio di famiglia: non chiede soldi, codici o di toccare link."],
-  ["«Hai vinto un telefono! Paga solo 2 euro di spedizione.»", true, "Non si vince a un gioco a cui non si è partecipato."],
+  ["«Hai vinto un telefono! Paga solo 2 euro di spedizione.»", true, "Se non hai giocato, non puoi aver vinto."],
   ["«Il tuo pacco è fermo. Paga 1,99 € qui.»", true, "Non toccare il link. Se aspetti un pacco, chiedi a un parente di controllare."],
   ["«Farmacia: il suo ordine è pronto, passi quando vuole.» (la tua farmacia, ordine fatto da te)", false, "Lo aspettavi e non chiede niente."],
   ["Telefonata: «Sono della banca, mi legga il codice che le è appena arrivato.»", true, "Chiudi la chiamata. I codici non si dicono a nessuno."],
   // aggiunti dopo: restano in fondo, così le chiavi dei punti già presi non cambiano
-  ["«Zia, sono Marco. Sono nei guai, mandami subito 500 euro. Non dirlo a nessuno.» (numero sconosciuto)", true, "Fretta, soldi e segreto: è una truffa. Chiama Marco al numero che conosci."],
+  ["«Zia, sono Marco. Sono nei guai, mandami subito 500 euro. Non dirlo a nessuno.» (numero sconosciuto)", true, "Ha fretta, vuole soldi e ti dice di non parlarne. È una truffa. Chiama Marco al numero che conosci."],
   ["Telefonata: «Ufficio antifrode della banca. Sposti subito i soldi su un conto sicuro.»", true, "La banca non fa spostare soldi. Chiudi e chiama tu la banca, al numero che hai sulla carta."],
   ["Sul parchimetro c'è un adesivo con un quadratino (codice QR): «Paga qui». La pagina chiede il PIN della carta.", true, "Qualcuno può avere incollato un adesivo falso. Per pagare non serve mai il PIN su una pagina."],
   ["Telefonata: «Assistenza tecnica. Il suo telefono ha un virus, installi la nostra app.»", true, "Nessuno ti chiama per un virus. Chiudi e non installare niente."],
@@ -43,7 +43,7 @@ const EXTRA = {
     ["Per salvare un numero nuovo cosa tocchi?", ["Il segno +", "Il pulsante rosso", "La fotocamera"], 0, "Il più aggiunge una persona."]
   ],
   gesti: [["Quale tasto accende lo schermo?", ["Il tasto sul fianco", "La fotocamera", "Nessuno"], 0, "È sul lato del telefono."],
-    ["Hai aperto una cosa sbagliata. Cosa fai?", ["Torno indietro", "Butto il telefono", "Aspetto domani"], 0, "Sbagliare non rompe niente: si torna indietro."]],
+    ["Hai aperto una cosa sbagliata. Cosa fai?", ["Torno indietro", "Butto il telefono", "Aspetto domani"], 0, "Se sbagli non si rompe niente. Basta tornare indietro."]],
   whatsapp: [["Come mandi il messaggio scritto?", ["Premo la freccia", "Spengo il telefono", "Alzo il volume"], 0, "La freccia spedisce."],
     ["Che cos'è un vocale?", ["Un messaggio con la tua voce", "Una foto", "Una sveglia"], 0, "Parli e l'altro ti ascolta."]],
   volume: [["Come alzi il volume?", ["Con il tasto sul fianco", "Con la fotocamera", "Scuotendo il telefono"], 0, "Il tasto del volume, in su."],
@@ -53,7 +53,7 @@ const EXTRA = {
   foto: [["Cosa tocchi per scattare?", ["Il cerchio grande", "Il cestino", "La rotella"], 0, "È in basso nella fotocamera."],
     ["Come mandi una foto a un parente?", ["Con Condividi", "Con la sveglia", "Con il volume"], 0, "Condividi, poi scegli il nome."]],
   rete: [["A cosa serve il Wi-Fi di casa?", ["Ad andare su internet", "A caricare la batteria", "A fare le foto"], 0, "Il Wi-Fi porta internet senza fili."],
-    ["La batteria è quasi finita. Cosa puoi fare?", ["Risparmio energetico e caricare", "Accendere la torcia", "Fare video"], 0, "Così dura di più."]],
+    ["La batteria è quasi finita. Cosa puoi fare?", ["Risparmio energetico e caricabatterie", "Accendere la torcia", "Fare video"], 0, "Così dura di più."]],
   internet: [["Per trovare una strada cosa apri?", ["La mappa", "La calcolatrice", "La sveglia"], 0, "La mappa ha le indicazioni."],
     ["Dove scrivi cosa cerchi?", ["Nella riga in alto o in basso", "Nella fotocamera", "Sul tasto del volume"], 0, "È la riga dell'indirizzo."]],
   sicurezza: [["Dove tieni scritto il PIN?", ["Su un foglio in casa", "Sul retro del telefono", "In un messaggio a tutti"], 0, "Lontano dal telefono."]],
@@ -66,7 +66,7 @@ const EXTRA = {
 const lezioniFinite = () => [...(stato.finita ? ["chiamare"] : []), ...ALTRE.filter(l => fatta(l.id)).map(l => l.id)];
 let ripasso = null;
 function inizioRipasso() {
-  const domande = lezioniFinite().flatMap(id => [...(ALTRE.find(l => l.id === id)?.q || []), ...(EXTRA[id] || [])]);
+  const domande = lezioniFinite().flatMap(id => [...((ALTRE.find(l => l.id === id) || {}).q || []), ...(EXTRA[id] || [])]);
   ripasso = { n: 0, giuste: 0, scelta: null,
     domande: mescola(domande).slice(0, 5).map(([dom, r, giusta, perche]) => ({ dom, perche, giusta: r[giusta], risposte: mescola(r) })) };
   vai("ripasso");
@@ -84,14 +84,14 @@ const VISTE_ATTESTATO = {
     const carta = el("div", null, "attestato"), nome = el("p", null, "nome-attestato");
     carta.append(el("p", "🎓", "cappello"), el("h2", "Attestato"), el("p", "Questo attestato è di"), nome,
       el("p", "che ha finito il livello " + livAttestato.toLowerCase() + " di «Telefono facile»."),
-      el("p", "Bravissimo, brava!"), el("p", new Date().toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" }), "tenue"));
+      el("p", "Complimenti!"), el("p", new Date().toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" }), "tenue"));
     const aggiorna = () => {
-      nome.textContent = campo.value.trim() || "……………………";
+      nome.textContent = campo.value.trim();
       stato.nome = salvare.checked ? campo.value.trim() : ""; salva();
     };
     campo.oninput = salvare.onchange = aggiorna;
-    nome.textContent = stato.nome || "……………………";
-    metti(el("h1", "Il tuo attestato"), etichetta, campo, riga, carta,
+    nome.textContent = stato.nome;
+    metti(testata("giallo"), el("h1", "Il tuo attestato"), etichetta, campo, riga, carta,
       tasto("🖨️ Stampa", () => window.print(), "verde"));
   }
 };
@@ -151,9 +151,20 @@ function cruscotto(metti) {
   metti(s);
 }
 
+/* risposta: disegno grande e spiegazione */
+function esito(bene, testo) { const s = el("div", null, "esito " + (bene ? "bene" : "male")); s.append(arte(bene ? "spunta" : "no"), el("p", testo)); return s; }
+function risultato(giuste, tot) {
+  const s = el("div", null, "traguardo"), p = el("p", "Ne hai indovinate ");
+  p.append(el("b", giuste + " su " + tot));
+  s.append(arte("coppa"), p);
+  return s;
+}
+
 const VISTE_GIOCO = {
   medaglie(metti) {
-    metti(el("h1", "Le mie medaglie"));
+    const quante = MEDAGLIE.filter(m => stato.presi.includes(m[0])).length, conta = el("p", null, "conta");
+    conta.append(el("b", String(quante)), " di " + MEDAGLIE.length);
+    metti(testata("giallo", el("h1", "Le mie medaglie"), conta, barra(quante, MEDAGLIE.length, "Medaglie prese")));
     const g = el("div", null, "medaglie");
     MEDAGLIE.forEach(([chiave, segno, nome]) => {
       const presa = stato.presi.includes(chiave), c = el("div", null, "medaglia" + (presa ? "" : " chiusa"));
@@ -168,17 +179,17 @@ const VISTE_GIOCO = {
     if (!ripasso) { vista = "casa"; return VISTE.casa(metti); }
     const tot = ripasso.domande.length;
     if (ripasso.n >= tot) {
-      metti(el("h1", ripasso.giuste === tot ? "Tutte giuste! 🌟" : "Ripasso finito!"), el("p", "Ne hai indovinate " + ripasso.giuste + " su " + tot + ".", "scheda"),
+      metti(testata("verde"), el("h1", ripasso.giuste === tot ? "Tutte giuste! 🌟" : "Ripasso finito!"), risultato(ripasso.giuste, tot),
         el("p", "Ripassare aiuta a ricordare."), tasto("Ancora 5 domande", () => { storia.pop(); inizioRipasso(); }),
         tasto("Torna all'inizio", () => { storia = []; vai("casa"); }, "chiaro"));
       return;
     }
     const q = ripasso.domande[ripasso.n];
-    metti(el("h1", "Ripasso"), barra(ripasso.n, tot, "Domande fatte"), el("p", "Domanda " + (ripasso.n + 1) + " di " + tot, "tenue"), el("p", q.dom, "scheda"));
+    metti(testata("verde", barra(ripasso.n, tot, "Domande fatte"), el("p", "Domanda " + (ripasso.n + 1) + " di " + tot, "quale")), el("h1", "Ripasso"), el("p", q.dom, "scheda domanda"));
     if (ripasso.scelta === null) q.risposte.forEach(r => metti(tasto(r, () => {
       ripasso.scelta = r; if (r === q.giusta) ripasso.giuste++; disegna();
     }, "chiaro")));
-    else metti(el("p", (ripasso.scelta === q.giusta ? "Giusto! 👏 " : "Quasi! La risposta giusta è «" + q.giusta + "». ") + q.perche, "aiuto"),
+    else metti(esito(ripasso.scelta === q.giusta, (ripasso.scelta === q.giusta ? "Giusto! 👏 " : "Quasi! La risposta giusta è «" + q.giusta + "». ") + q.perche),
       tasto("Avanti", () => { ripasso.n++; ripasso.scelta = null; if (ripasso.n === tot) festa(); disegna(); }));
   },
   truffa(metti) {
@@ -188,13 +199,15 @@ const VISTE_GIOCO = {
       const tutte = truffa.giuste === tot;
       if (tutte) punti("truffa-tutte", 10);
       salva();
-      metti(el("h1", tutte ? "Perfetto! 🛡️" : "Finito!"), el("p", "Ne hai indovinate " + truffa.giuste + " su " + tot + ".", "scheda"),
+      metti(testata("viola"), el("h1", tutte ? "Perfetto! 🛡️" : "Finito!"), risultato(truffa.giuste, tot),
         el("p", "Se hai un dubbio non toccare niente e chiama un parente."),
         tasto("Gioca ancora", () => { truffa = nuovaTruffa(); disegna(); }));
       return;
     }
     const chi = truffa.giro[truffa.n], [msg, eTruffa, perche] = TRUFFE[chi];
-    metti(el("h1", "Truffa o vero?"), barra(truffa.n, tot, "Domande fatte"), el("p", msg, "scheda messaggio"));
+    const nuvola = el("div", null, "messaggio"), chiama = msg.startsWith("Telefonata");
+    nuvola.append(icona(chiama ? "Telefono" : "Messaggi"), el("p", msg));
+    metti(testata("viola", barra(truffa.n, tot, "Domande fatte"), el("p", "Messaggio " + (truffa.n + 1) + " di " + tot, "quale")), el("h1", "Truffa o vero?"), nuvola);
     if (truffa.scelta === null) {
       const scegli = s => {
         truffa.scelta = s;
@@ -203,7 +216,7 @@ const VISTE_GIOCO = {
       };
       metti(tasto("🚫 È una truffa", () => scegli(true), "rosso"), tasto("✅ È normale", () => scegli(false), "verde"));
     } else {
-      metti(el("p", (truffa.scelta === eTruffa ? "Giusto! 👏 " : "Attenzione: " + (eTruffa ? "è una truffa. " : "era normale. ")) + perche, "aiuto"),
+      metti(esito(truffa.scelta === eTruffa, (truffa.scelta === eTruffa ? "Giusto! 👏 " : "Attenzione: " + (eTruffa ? "è una truffa. " : "era normale. ")) + perche),
         tasto("Avanti", () => { truffa.n++; truffa.scelta = null; if (truffa.n === tot) festa(); disegna(); }));
     }
   }

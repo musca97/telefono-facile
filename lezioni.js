@@ -1,10 +1,11 @@
+if (!Element.prototype.replaceChildren) Element.prototype.replaceChildren = function (...n) { while (this.lastChild) this.lastChild.remove(); this.append(...n); }; // browser vecchi
 /* Controllati anche con una ricerca di Gemini del 24/12/2026 (fonte non ufficiale).
    Testi della lezione. "android" e "iphone" hanno passi scritti a parte.
    Fonti: guida di iPhone (Apple) e guida "Effettuare e ricevere chiamate" (Google), lette il 24/12/2026.
    Non verificati su guide ufficiali: salvataggio di un numero su Android, differenze tra marche Android (scelto un solo Android per tutti). */
 const LEZIONE = {
   titolo: "Chiamare e rispondere",
-  serve: "Con questa lezione saprai telefonare a una persona, rispondere quando ti chiamano e salvare un numero. Per esempio: chiamare tua figlia senza cercare il numero sul foglietto.",
+  serve: "In questa lezione impari a telefonare, a rispondere e a salvare un numero. Così puoi chiamare tua figlia senza cercare il numero sul foglietto.",
   veri: {
     android: [
       ["Chiamare una persona", [
@@ -15,7 +16,7 @@ const LEZIONE = {
         "Per chiudere, tocca il pulsante rosso."]],
       ["Rispondere", [
         "Chiedi a un parente di chiamarti adesso.",
-        "Se lo schermo era spento: metti il dito sul pulsante e fallo scorrere verso destra. Se stavi usando il telefono: tocca «Rispondi».",
+        "Se lo schermo era spento, metti il dito sul pulsante tondo con la cornetta e fallo scorrere verso destra. Se stavi usando il telefono: tocca «Rispondi».",
         "Parla. Per chiudere, tocca il pulsante rosso."]],
       ["Salvare un numero", [
         "Apri «Contatti» (o «Rubrica»), il disegno di una persona.",
@@ -36,16 +37,16 @@ const LEZIONE = {
         "Parla. Per chiudere, tocca il pulsante rosso."]],
       ["Salvare un numero", [
         "Apri «Contatti».",
-        "Tocca «Aggiungi», il segno «+».",
+        "Tocca il segno «+».",
         "Scrivi il nome e il numero.",
-        "Tocca «Fine»."]]
+        "Tocca «Fine», o il segno di spunta in alto a destra."]]
     ]
   },
   aiuti: {
     nontrovo: [
       "Torna alla schermata principale: fai scorrere il dito dal bordo in basso verso l'alto, oppure premi il tasto in basso al centro.",
       "Fai scorrere il dito a destra e a sinistra per vedere le altre pagine.",
-      "I nomi e le posizioni cambiano un po' da un telefono all'altro. Se non la trovi, chiedi a un parente di guardare con te."],
+      "I nomi e le posizioni cambiano un po' da un telefono all'altro. Se non lo trovi, chiedi a un parente di guardare con te."],
     diverso: [
       "Va bene, non hai rotto niente.",
       "Se è partita una chiamata che non volevi, tocca il pulsante rosso.",

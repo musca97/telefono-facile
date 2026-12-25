@@ -16,7 +16,7 @@ p{margin:.5rem 0}
 .tasto.verde{background:var(--verde);border-color:var(--verde)}
 .tasto.rosso{background:var(--rosso);border-color:var(--rosso)}
 button:focus-visible,input:focus-visible{outline:4px solid #f2a900;outline-offset:2px}
-.aiuto{border-left:.4rem solid #f2a900;padding:.5rem .8rem;background:var(--carta);border-radius:.5rem}
+.aiuto{padding:.7rem .9rem;background:#ffe9ad;color:#14181f;border-radius:.8rem}
 .finto{border:.5rem solid #444c5a;border-radius:2rem;padding:.8rem;background:var(--carta);min-height:19rem;display:flex;flex-direction:column;justify-content:center;text-align:center}
 .finto .riga{display:flex;gap:.4rem}
 .finto .tasto{font-size:.95rem}
@@ -165,3 +165,75 @@ input[type=text]{width:100%;font:inherit;padding:.6rem;border-radius:.6rem;borde
   #schermo>.attestato{animation:none;margin:2rem 0;padding:2rem}
 }
 @media(prefers-reduced-motion:reduce){.tasto.qui{box-shadow:0 0 0 .3rem #f2a900}}
+/* fascia colorata in alto, strada delle tappe, mattoni */
+body{overflow-x:hidden;overflow-x:clip}
+.fascia{background:#a9d6ff;color:#0b2a4d;margin:0 calc(50% - 50vw) 1rem;padding:1.1rem max(.8rem,calc(50vw - 14.2rem)) 0;display:grid;overflow:hidden}
+.fascia h1{font-size:clamp(1.7rem,9vw,2.5rem);line-height:1.05;margin:.1rem 0 .6rem;letter-spacing:-.02em}.fascia p{margin:.2rem 0 .6rem}.fascia .tappa{font-weight:800;font-size:.95rem}.fascia .detto{position:relative;z-index:1;padding-bottom:.6rem}
+.fascia .tasto{background:#0b4a94;border-color:#0b4a94}.fascia .arte{align-self:end}.fascia .arte svg,.fascia .arte img{display:block;width:100%;height:auto;overflow:visible}
+.mattoni{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}.tasto.mattone{margin:0;min-height:7rem;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;border:0;font-size:min(1rem,5vw);line-height:1.15}.mattone span{font-size:2.3rem;line-height:1}
+.tasto.m-blu{background:#1565c0}.tasto.m-viola{background:#6a3fb5}.tasto.m-verde{background:#1b7a3a}.tasto.m-giallo{background:#ffcf4a;color:#14181f}.tasto.m-grigio{background:#46505e}
+.tasto.voce-lez{display:flex;align-items:center;gap:.8rem;text-align:left;padding:.5rem;border:0;line-height:1.2}.voce-lez span{flex:none;width:3.1rem;height:3.1rem;border-radius:.7rem;display:grid;place-items:center;font-size:1.7rem;background:var(--c)}.t0{--c:#a9d6ff}.t1{--c:#ffcf4a}.t2{--c:#bfe6c6}.t3{--c:#d9c8f7}.t4{--c:#ffc2b3}
+@media(min-width:760px){.fascia{grid-template-columns:1fr 1.1fr;gap:1.2rem;padding-inline:max(.8rem,calc(50vw - 21rem));min-height:17rem;align-items:center}.fascia .detto{padding-bottom:1.2rem}.mattoni{grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr))}}
+
+/* testata colorata delle schermate interne (colori chiari e scritte blu scuro, in chiaro e in scuro) */
+.testata{background:#a9d6ff;color:#0b2a4d;margin:0 calc(50% - 50vw) .8rem;padding:.7rem max(.8rem,calc(50vw - 14.2rem)) .8rem}
+.testata.viola{background:#d9c8f7}.testata.verde{background:#bfe6c6}.testata.giallo{background:#ffcf4a}.testata.grigio{background:#d3dae4}
+.testata h1{margin:.2rem 0 0}.testata:has(.passo) .quale{display:none}.testata p{margin:.2rem 0;font-weight:700}.testata .quale,.testata .passo{font-size:.85rem}
+.testata .barra{background:#fff;margin:0 0 .4rem;height:.7rem}
+.testata .quadro{margin:.5rem auto .3rem}
+.quadro{width:5rem;height:5rem;margin:.4rem auto;border-radius:1.4rem;background:#fff;color:#0b2a4d;display:grid;place-items:center;font-size:2.8rem;line-height:1}
+.quadro .icona{width:3.8rem;height:3.8rem}
+.scheda.livello{text-align:center;background:#d8452e;border:0;color:#fff;font-size:1.5rem}
+.scheda.domanda{font-weight:700}
+.gradini{display:block;width:100%;max-width:13rem;height:auto;margin:0 auto}
+.grosso{text-align:center;font-size:1.3rem;font-weight:800}
+.segno{display:block;width:100%;height:100%}
+#schermo>svg.segno,#schermo>.segno{width:7rem;height:7rem;margin:1rem auto}
+.traguardo{text-align:center;background:#ffcf4a;color:#14181f;border-radius:1.2rem;padding:1rem;margin:.6rem 0}
+.traguardo .segno{width:6rem;height:6rem;margin:0 auto}
+.traguardo b{display:block;font-size:2.6rem;line-height:1.1}
+.scelte{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.6rem}
+.tasto.scelta{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;min-height:11rem;padding:.7rem .3rem;font-size:min(.95rem,6vw);line-height:1.2}
+.sagoma{width:min(6rem,100%);aspect-ratio:1;background:#fff;border-radius:1rem;padding:.3rem}
+.tasto.scelta.chiaro .sagoma{background:var(--sf)}
+.coppia{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5rem,1fr));gap:.6rem;margin:.6rem 0}
+.coppia .tasto{margin:0;font-size:.85rem;line-height:1.2}
+/* telefono finto: disegno a sinistra, parola a destra, tutto in una schermata */
+.finto{min-height:15rem;background:#e3edf9;border-radius:2rem;padding:1.4rem .7rem .7rem;position:relative}
+.finto::before{content:"";position:absolute;top:.4rem;left:50%;width:4rem;height:.45rem;margin-left:-2rem;border-radius:1rem;background:#444c5a}
+.finto .tasto{display:flex;align-items:center;justify-content:center;gap:.7rem;margin:.35rem 0}
+.finto .tasto .icona{margin:0;flex:none}
+.scena{white-space:pre-line;font-weight:800;font-size:1.15rem}
+.finto input[type=range]{-webkit-appearance:none;appearance:none;background:var(--carta);border-radius:3rem;height:3.6rem;padding:0 .2rem}
+.finto input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:3.2rem;height:3.2rem;border-radius:50%;background:var(--verde);border:.25rem solid #fff;box-shadow:0 0 0 .2rem #f2a900}
+.finto input[type=range]::-moz-range-thumb{width:2.8rem;height:2.8rem;border-radius:50%;background:var(--verde);border:.25rem solid #fff}
+@media(prefers-color-scheme:dark){.finto{background:#232b38}}
+.scorri p{margin:.4rem 0;padding:.8rem;border:0;border-radius:.6rem;background:var(--c);color:#14181f;font-weight:700}
+.scorri{padding:0 .5rem;border-width:.3rem;background:var(--carta)}
+.messaggio{display:flex;align-items:flex-start;gap:.5rem;margin:.4rem 0}
+.messaggio .icona{width:2.2rem;height:2.2rem;margin:0;flex:none}
+.messaggio p{margin:0;background:var(--carta);border:2px solid var(--bordo);border-radius:.3rem 1.3rem 1.3rem;padding:.9rem;font-size:1.05rem}
+.esito{display:flex;gap:.8rem;align-items:center;border-radius:1rem;padding:.8rem;margin:.6rem 0;color:#14181f;background:#cdeed3}
+.esito.male{background:#ffdcd4}
+.esito .segno{width:3.4rem;height:3.4rem;flex:none}
+.esito p{margin:0}
+.conta b{font-size:2.8rem;line-height:1}
+.medaglie{grid-template-columns:repeat(auto-fill,minmax(4.4rem,1fr))}
+.medaglia{padding:.5rem .2rem;min-width:0;overflow-wrap:anywhere}
+@media(max-width:759px){.tasto.mattone:last-child:nth-child(odd){grid-column:1/-1;min-height:4.5rem;flex-direction:row;justify-content:flex-start;align-items:center;gap:.8rem}}
+.medaglia{background:#ffe9ad;color:#14181f}
+.medaglia.chiusa{background:var(--carta);border-style:dashed}
+.voce-lez.a-blu{--c:#1565c0}.voce-lez.a-verde{--c:#1b7a3a}.voce-lez.a-viola{--c:#6a3fb5}.voce-lez.a-grigio{--c:#46505e}.voce-lez.a-rosso{--c:#c0392b}
+.voce-lez .segno{width:2.4rem;height:2.4rem}
+.voce-lez b{min-width:0}
+.disegno{width:13rem}
+.d-schermo{min-height:10rem}
+.finto .tasto{min-height:2.8rem}
+.nome-attestato{min-height:1.5em;border-bottom:.15rem dotted var(--tenue)}
+/* scritte grandi su telefono stretto: titoli lunghi e messaggi restano dentro */
+.fascia h1{font-size:min(clamp(1.7rem,9vw,2.5rem),11vw);overflow-wrap:anywhere}
+.messaggio{flex-wrap:wrap}.messaggio p{flex:1 1 9rem}
+/* parole lunghe con le scritte grandi: vanno a capo invece di uscire dallo schermo */
+main, .tasto, .tasto b, h1, h2 { overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; }
+.voce-lez > * { min-width: 0; }
+@media (max-width: 400px) { .grande .tasto.voce-lez { flex-direction: column; align-items: flex-start; gap: .4rem; padding: .8rem } }
