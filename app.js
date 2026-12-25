@@ -1,8 +1,8 @@
 "use strict";
 const CHIAVE = "telefonofacile.v1";
-const vuoto = () => ({ v: 1, os: null, grande: false, pagina: 0, punti: 0, presi: [], finita: null });
+const vuoto = () => ({ v: 1, os: null, grande: false, pagina: 0, punti: 0, presi: [], finita: null, giorni: { ultimo: "", serie: 0 }, corrente: { id: "", n: 0 }, liv: null, nome: "" });
 let stato = leggi();
-let vista = stato.os ? "casa" : "benvenuto";
+let vista = !stato.os ? "benvenuto" : stato.liv ? "casa" : "domande";
 let sotto = 0;          // passo dentro una prova
 let storia = [];
 let avviso = "";
@@ -16,6 +16,14 @@ function pulisci(d) {
   if (Number.isInteger(d.punti) && d.punti >= 0) s.punti = d.punti;
   if (Array.isArray(d.presi)) s.presi = d.presi.filter(x => typeof x === "string");
   if (Number.isFinite(d.finita)) s.finita = d.finita;
+  if (d.corrente && typeof d.corrente.id === "string" && Number.isInteger(d.corrente.n) && d.corrente.n >= 0) s.corrente = { id: d.corrente.id, n: d.corrente.n };
+  // Le lezioni con la prova finta hanno una pagina in più: un numero salvato prima non deve far saltare niente.
+  if (s.corrente.n > 0 && PROVE[s.corrente.id] && !(d.corrente && d.corrente.p === 2))
+    s.corrente.n = s.presi.includes("lez-" + s.corrente.id) ? s.corrente.n + 1 : 1;
+  if (s.corrente.id) s.corrente.p = 2;
+  if (typeof d.nome === "string") s.nome = d.nome.slice(0, 40);
+  if (["Base", "Intermedio", "Avanzato"].includes(d.liv)) s.liv = d.liv;
+  if (d.giorni && typeof d.giorni.ultimo === "string" && Number.isInteger(d.giorni.serie)) s.giorni = { ultimo: d.giorni.ultimo, serie: d.giorni.serie };
   return s;
 }
 function leggi() {
@@ -26,7 +34,45 @@ function salva() {
   catch { avviso = "Questo telefono non riesce a salvare i progressi."; }
 }
 function punti(nome, quanti) {
-  if (!stato.presi.includes(nome)) { stato.presi.push(nome); stato.punti += quanti; }
+  if (!stato.presi.includes(nome)) { stato.presi.push(nome); stato.punti += quanti; fumetto("+" + quanti + " punti! 👏"); }
+}
+
+function provaFinta(metti, id, fatto) {
+  const passi = PROVE[id](stato.os);
+  if (sotto >= passi.length) {
+    punti("prova-" + id, 10); salva();
+    metti(el("h1", "Ottimo! 🎉"), el("p", "Prova superata."), tasto("Avanti", fatto));
+    festa();
+    return;
+  }
+  const s = passi[sotto];
+  const prosegui = () => { sotto++; avviso = ""; disegna(); };
+  metti(el("h1", "Prova qui (è tutto finto)"), el("p", s.t, "scheda"));
+  const tel = el("div", null, "finto");
+  if (s.scena) { const c = el("p", s.scena); c.style.whiteSpace = "pre-line"; tel.append(c); }
+  if (s.cursore) {
+    const r = el("input");
+    r.type = "range"; r.min = 0; r.max = 100; r.value = 0;
+    r.setAttribute("aria-label", "Trascina a destra per rispondere");
+    r.onchange = () => { if (+r.value > 85) prosegui(); else r.value = 0; };
+    tel.append(r, el("p", "➡️ trascina"));
+  } else s.tasti.forEach((t, i) => { const b = tasto(t, () => {
+    if (i === s.g) prosegui();
+    else { avviso = "Non è quello, ma non succede niente. Cerca il pulsante che lampeggia."; disegna(); }
+  }, ((s.colori && s.colori[i]) || "chiaro") + (i === s.g ? " qui" : "")); if (ICONE[t]) b.prepend(icona(t)); if (s.tieni) tienePremuto(b, prosegui); tel.append(b); });
+  metti(tel);
+}
+
+/* Per il vocale: il dito deve restare sul pulsante. Un tocco veloce spiega cosa fare. */
+function tienePremuto(b, riuscito) {
+  let inizio = 0;
+  b.classList.add("tieni");
+  b.onpointerdown = () => { inizio = Date.now(); };
+  b.oncontextmenu = e => e.preventDefault();
+  b.onclick = e => {
+    if (e.detail === 0 || (inizio && Date.now() - inizio >= 700)) return riuscito();   // detail 0 = tastiera
+    avviso = "Tieni il dito fermo sul pulsante un po' di più, poi alzalo."; disegna();
+  };
 }
 
 /* Le pagine della lezione, nell'ordine */
@@ -65,11 +111,14 @@ function avanti() {
 }
 function indietro() {
   if (vista === "lezione" && stato.pagina > 0) { stato.pagina--; salva(); }
+  else if (vista === "altra" && stato.corrente.n > 0) { stato.corrente.n--; salva(); }
   else { const prima = storia.pop(); vista = prima ? prima[0] : (stato.os ? "casa" : "benvenuto"); }
   sotto = 0; avviso = ""; disegna();
 }
 
 function disegna() {
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  giorno();
   document.documentElement.classList.toggle("grande", stato.grande);
   const m = document.getElementById("schermo");
   m.replaceChildren();
@@ -88,6 +137,7 @@ const VISTE = {
       el("p", "Un regalo per la mia famiglia, da Antonio.", "tenue"),
       el("p", "Per andare avanti, tocca una volta il pulsante blu qui sotto."),
       tasto("Cominciamo", () => vai("telefono"), "qui"));
+    rigaInstalla(metti);
   },
   telefono(metti) {
     const forse = /iPhone|iPad/.test(navigator.userAgent) ? "iphone" : /Android/.test(navigator.userAgent) ? "android" : null;
@@ -97,24 +147,39 @@ const VISTE = {
     const scegli = os => {
       if (stato.os !== os) stato.pagina = 0;
       stato.os = os;
-      salva(); vai("casa");
+      salva();
+      if (stato.liv) vai("casa"); else inizioDomande();
     };
     metti(tasto("iPhone (Apple)", () => scegli("iphone"), forse === "iphone" ? "" : "chiaro"),
       tasto("Android (tutti gli altri)", () => scegli("android"), forse === "android" ? "" : "chiaro"));
   },
   casa(metti) {
-    metti(el("h1", "Cosa facciamo?"), el("p", "Punti: " + stato.punti, "tenue"));
+    metti(el("h1", "Cosa facciamo?"));
+    cruscotto(metti);
     if (stato.finita && Date.now() - stato.finita > 3 * 864e5)
       metti(el("p", "È passato qualche giorno: un ripasso aiuta a ricordare.", "aiuto"));
+    if (!stato.liv) metti(tasto("❓ Scopri il tuo corso (4 domande)", inizioDomande, "verde"));
+    const mio = stato.liv || "Base", p = prossima();
+    metti(el("p", "Il tuo corso: livello " + mio.toLowerCase(), "livello"));
     const inizia = () => { if (stato.pagina >= pagine().length - 1) stato.pagina = 0; salva(); vai("lezione"); };
     const nome = stato.finita ? "Ripassa: " : stato.pagina > 0 ? "Continua: " : "Inizia: ";
-    metti(tasto(nome + LEZIONE.titolo, inizia),
-      el("p", "Le altre lezioni arriveranno: WhatsApp, truffe, foto e altro.", "tenue"),
+    const chiamare = () => tasto("▶️ " + nome + LEZIONE.titolo, inizia);
+    if (mio === "Base" && !stato.finita) metti(chiamare());
+    if (p) metti(tasto("⏭️ Prossima: " + p.titolo, () => apri(p.id), "verde"));
+    else metti(el("p", "Hai finito il tuo corso! 🎓", "aiuto"));
+    if (mio === "Base" && stato.finita) metti(chiamare());
+    if (lezioniFinite().length >= 2) metti(tasto("🔁 Ripasso: 5 domande", inizioRipasso, "verde"));
+    const quante = MEDAGLIE.filter(m => stato.presi.includes(m[0])).length;
+    metti(tasto("📚 Le lezioni", () => { tuttiLivelli = false; vai("corsi"); }, "chiaro"),
+      tasto("🕵️ Gioco: Truffa o vero?", () => { truffa = nuovaTruffa(); vai("truffa"); }, "viola"),
+      tasto("🏅 Le mie medaglie (" + quante + " di " + MEDAGLIE.length + ")", () => vai("medaglie"), "chiaro"),
       tasto("Altro", () => vai("altro"), "chiaro"));
+    rigaInstalla(metti);
   },
   altro(metti) {
     metti(el("h1", "Altro"),
       tasto(stato.grande ? "Scritte normali" : "Scritte più grandi", () => { stato.grande = !stato.grande; salva(); disegna(); }, "chiaro"),
+      tasto("Rifai le 4 domande", inizioDomande, "chiaro"),
       tasto("Cambia telefono", () => vai("telefono"), "chiaro"),
       tasto("Salva una copia dei progressi", scarica, "chiaro"),
       tasto("Ricarica una copia", () => document.getElementById("file").click(), "chiaro"),
@@ -129,7 +194,7 @@ const VISTE = {
     const tutte = pagine();
     stato.pagina = Math.min(stato.pagina, tutte.length - 1);
     const p = tutte[stato.pagina];
-    metti(el("p", "Pagina " + (stato.pagina + 1) + " di " + tutte.length, "tenue"));
+    metti(barra(stato.pagina + 1, tutte.length, "Avanzamento della lezione"), el("p", "Pagina " + (stato.pagina + 1) + " di " + tutte.length, "tenue"));
     PAGINE[p.tipo](metti, p);
   }
 };
@@ -146,30 +211,7 @@ const PAGINE = {
   serve(metti) {
     metti(el("h1", LEZIONE.titolo), el("p", LEZIONE.serve, "scheda"), tasto("Avanti", avanti));
   },
-  prova(metti, p) {
-    const passi = PROVE[p.id](stato.os);
-    if (sotto >= passi.length) {
-      punti("prova-" + p.id, 10); salva();
-      metti(el("h1", "Ottimo! 🎉"), el("p", "Prova superata."), tasto("Avanti", avanti));
-      return;
-    }
-    const s = passi[sotto];
-    const prosegui = () => { sotto++; avviso = ""; disegna(); };
-    metti(el("h1", "Prova qui (è tutto finto)"), el("p", s.t, "scheda"));
-    const tel = el("div", null, "finto");
-    if (s.scena) { const c = el("p", s.scena); c.style.whiteSpace = "pre-line"; tel.append(c); }
-    if (s.cursore) {
-      const r = el("input");
-      r.type = "range"; r.min = 0; r.max = 100; r.value = 0;
-      r.setAttribute("aria-label", "Trascina a destra per rispondere");
-      r.onchange = () => { if (+r.value > 85) prosegui(); else r.value = 0; };
-      tel.append(r, el("p", "➡️ trascina"));
-    } else s.tasti.forEach((t, i) => { const b = tasto(t, () => {
-      if (i === s.g) prosegui();
-      else { avviso = "Non è quello, ma non succede niente. Cerca il pulsante che lampeggia."; disegna(); }
-    }, ((s.colori && s.colori[i]) || "chiaro") + (i === s.g ? " qui" : "")); if (ICONE[t]) b.prepend(icona(t)); tel.append(b); });
-    metti(tel);
-  },
+  prova(metti, p) { provaFinta(metti, p.id, avanti); },
   ora(metti) {
     metti(el("h1", "Ora sul tuo telefono"),
       el("p", "Farai le stesse cose davvero. Leggi un passo, esci da qui, fallo, poi torna: ti ritrovo allo stesso punto.", "scheda"),
@@ -202,11 +244,21 @@ const PAGINE = {
   },
   fine(metti) {
     if (!stato.finita) { stato.finita = Date.now(); salva(); }
+    festa();
     metti(el("h1", "Lezione finita! 🏆"), el("p", "Punti: " + stato.punti, "scheda"), el("p", LEZIONE.controllo.spiega),
       el("p", "Tra qualche giorno riaprimi per un ripasso."),
       tasto("Torna all'inizio", () => { stato.finita = Date.now(); stato.pagina = 0; salva(); storia = []; vai("casa"); }));
   }
 };
+
+/* Come mettere l'app sulla schermata principale: solo online e se non è già installata */
+function rigaInstalla(metti) {
+  if (!location.protocol.startsWith("http") || navigator.standalone || matchMedia("(display-mode: standalone)").matches) return;
+  const ua = navigator.userAgent, os = stato.os || (/iPhone|iPad/.test(ua) ? "iphone" : "android");
+  metti(el("p", os === "iphone"
+    ? "📌 Per trovarla subito: in Safari tocca «Condividi» (il quadrato con la freccia), poi «Aggiungi alla schermata Home»."
+    : "📌 Per trovarla subito: tocca i tre puntini in alto, poi «Aggiungi a schermata Home» o «Installa app».", "tenue"));
+}
 
 function aiuto(quale) {
   avviso = LEZIONE.aiuti[quale].join(" ");
@@ -232,6 +284,8 @@ document.getElementById("file").onchange = async e => {
   else { stato = nuovo; salva(); avviso = "Copia ricaricata."; }
   disegna();
 };
+Object.assign(VISTE, VISTE_GIOCO, VISTE_CORSI, VISTE_DOMANDE, VISTE_ATTESTATO);
+document.getElementById("leggi").onclick = leggiAVoce;
 document.getElementById("indietro").onclick = indietro;
 document.getElementById("casa").onclick = () => { storia = []; vista = "casa"; sotto = 0; avviso = ""; disegna(); };
 if ("serviceWorker" in navigator && location.protocol.startsWith("http"))
