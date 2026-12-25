@@ -243,11 +243,12 @@ const VISTE = {
       voce("salva", "a-grigio", "Salva una copia dei progressi", scarica),
       voce("carica", "a-grigio", "Ricarica una copia", () => document.getElementById("file").click()),
       voce("capo", "a-rosso", "Ricomincia da capo", () => {
-        if (confirm("Cancello punti e progressi e ricomincio. Va bene?")) {
+        if (confirm("Cancello punti e progressi e ricomincio. Va bene?" + (window.ContoLab ? ContoLab.anche() : ""))) {
           stato = vuoto(); storia = []; salva(); vista = "benvenuto"; disegna();
         }
       }),
-      el("p", "I progressi restano solo su questo telefono. Il corso non chiede mai password o codici: non darli a nessuno.", "tenue"));
+      ...[window.ContoLab ? ContoLab.riquadro() : null].filter(Boolean),
+      el("p", (window.ContoLab && ContoLab.dentro() ? "I progressi sono su questo telefono e nel tuo account." : "I progressi restano solo su questo telefono.") + " Il corso non ti chiede mai i codici della banca o quelli che arrivano per messaggio: non darli a nessuno.", "tenue"));
   },
   lezione(metti) {
     const tutte = pagine();
